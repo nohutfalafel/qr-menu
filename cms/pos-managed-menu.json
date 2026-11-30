@@ -536,7 +536,7 @@
       "price": 330,
       "active": true,
       "image": "assets/platter-cutouts/kavurmali-fatte-20261027.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Kavurmalı Fatte",
       "order": 15
     },
@@ -586,7 +586,7 @@
       "price": 250,
       "active": true,
       "image": "assets/meze-cutouts/kuruyemisli-humus.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Kuruyemişli Humus",
       "order": 17
     },
@@ -1036,7 +1036,7 @@
       "price": 150,
       "active": true,
       "image": "assets/dessert-cutouts/lubnan-geceleri-poster-bowl.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Layali Lübnan",
       "order": 35
     },
