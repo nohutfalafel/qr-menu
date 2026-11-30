@@ -1596,7 +1596,7 @@
     },
     {
       "id": "lubnan-geceleri-150",
-      "active": true,
+      "active": false,
       "startsAt": null,
       "endsAt": null,
       "price": 150,
