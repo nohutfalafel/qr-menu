@@ -1532,13 +1532,13 @@
       },
       "title": {
         "tr": "2’li Menü",
-        "ar": "وجبة لشخصين",
-        "en": "Combo for Two"
+        "en": "Combo for Two",
+        "ar": "وجبة لشخصين"
       },
       "description": {
         "tr": "İki kişilik falafel menüsü.",
-        "ar": "وجبة فلافل لشخصين.",
-        "en": "A falafel combo for two."
+        "en": "A falafel combo for two.",
+        "ar": "وجبة فلافل لشخصين."
       },
       "items": [
         {
