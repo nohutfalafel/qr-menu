@@ -3,14 +3,14 @@
     "id": "2li-menu-300",
     "active": true,
     "startsAt": null,
-    "endsAt": "2026-12-01T00:00:00+03:00",
+    "endsAt": null,
     "price": 300,
     "poster": "assets/campaigns/2li-menu-300.webp",
     "thumbnail": "assets/campaigns/2li-menu-300-thumb.webp",
     "eyebrow": {
-      "tr": "KASIM AYINA ÖZEL",
-      "ar": "عرض نوفمبر",
-      "en": "NOVEMBER SPECIAL"
+      "tr": "GÜNCEL KAMPANYA",
+      "ar": "عرضنا الحالي",
+      "en": "CURRENT OFFER"
     },
     "title": {
       "tr": "2’li Menü",
