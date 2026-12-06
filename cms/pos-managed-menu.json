@@ -586,7 +586,7 @@
       "price": 250,
       "active": true,
       "image": "assets/meze-cutouts/kuruyemisli-humus.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Kuruyemişli Humus",
       "order": 17
     },
@@ -1136,7 +1136,7 @@
       "price": 25,
       "active": true,
       "image": "assets/drinks/eker-small.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Küçük Ayran",
       "order": 39
     },
@@ -1186,7 +1186,7 @@
       "price": 45,
       "active": true,
       "image": "assets/drinks/camlica.jpg",
-      "available": true,
+      "available": false,
       "legacyKey": "Çamlıca Gazoz",
       "order": 41
     },
@@ -1411,7 +1411,7 @@
       "price": 45,
       "active": true,
       "image": "assets/drinks/didi-peach.jpg",
-      "available": true,
+      "available": false,
       "legacyKey": "Didi Şeftali Aromalı Soğuk Çay",
       "order": 50
     },
@@ -1436,7 +1436,7 @@
       "price": 45,
       "active": true,
       "image": "assets/drinks/sariyer-orange.jpg",
-      "available": true,
+      "available": false,
       "legacyKey": "Sarıyer Portakal Aromalı Gazoz",
       "order": 51
     },
