@@ -158,7 +158,7 @@
         "en": "Falafel, hummus, lettuce, tomato, fresh cucumber, mint",
         "ar": "فلافل، حمص، خس، بندورة، خيار طازج ونعناع"
       },
-      "price": 140,
+      "price": 145,
       "active": true,
       "image": "assets/wrap-cutouts/vegan-transparent.webp",
       "available": true,
@@ -183,7 +183,7 @@
         "en": "Falafel, hummus, lettuce, tomato, fresh cucumber, mint and tarator sauce",
         "ar": "فلافل، حمص بالطحينة، خس، بندورة، خيار طازج، نعناع وصلصة الطرطور"
       },
-      "price": 140,
+      "price": 145,
       "active": true,
       "image": "assets/wrap-cutouts/wraps-transparent.webp",
       "available": true,
@@ -208,7 +208,7 @@
         "en": "Crispy fries, hummus, lettuce, tomato, fresh cucumber, mint and tarator sauce",
         "ar": "بطاطا مقلية، حمص بالطحينة، خس، بندورة، خيار طازج، نعناع وصلصة الطرطور"
       },
-      "price": 135,
+      "price": 140,
       "active": true,
       "image": "assets/wrap-cutouts/wraps-transparent.webp",
       "available": true,
@@ -233,7 +233,7 @@
         "en": "Falafel, fried eggplant, hummus, mutabbal, lettuce, tomato, fresh cucumber, mint and tarator sauce",
         "ar": "فلافل، باذنجان مقلي، حمص بالطحينة، متبّل باذنجان، خس، بندورة، خيار طازج، نعناع وصلصة الطرطور"
       },
-      "price": 185,
+      "price": 190,
       "active": true,
       "image": "assets/wrap-cutouts/wraps-transparent.webp",
       "available": true,
@@ -258,7 +258,7 @@
         "en": "Falafel, fries, fried eggplant, hummus, mutabbal, lettuce, tomato, fresh cucumber, mint and tarator sauce",
         "ar": "فلافل، بطاطا مقلية، باذنجان مقلي، حمص بالطحينة، متبّل باذنجان، خس، بندورة، خيار طازج، نعناع وصلصة الطرطور"
       },
-      "price": 195,
+      "price": 200,
       "active": true,
       "image": "assets/wrap-cutouts/wraps-transparent.webp",
       "available": true,
@@ -283,7 +283,7 @@
         "en": "Falafel, fries, hummus, lettuce, tomato, fresh cucumber, mint and tarator sauce",
         "ar": "فلافل، بطاطا مقلية، حمص بالطحينة، خس، بندورة، خيار طازج، نعناع وصلصة الطرطور"
       },
-      "price": 185,
+      "price": 190,
       "active": true,
       "image": "assets/wrap-cutouts/wraps-transparent.webp",
       "available": true,
@@ -308,7 +308,7 @@
         "en": "Six falafel pieces served with hummus, baba ghanoush and mutabbal",
         "ar": "6 حبات فلافل مع حمص بالطحينة، بابا غنوج ومتبل باذنجان"
       },
-      "price": 200,
+      "price": 210,
       "active": true,
       "image": "assets/platter-cutouts/falafel-porsiyon.webp",
       "available": true,
@@ -333,7 +333,7 @@
         "en": "Four falafel pieces, two spinach sambousek, three stuffed vine leaves, baba ghanoush and hummus",
         "ar": "4 حبات فلافل، 2 سمبوسك بالسبانخ، 3 قطع ورق عنب، بابا غنوج وحمص بالطحينة"
       },
-      "price": 320,
+      "price": 325,
       "active": true,
       "image": "assets/platter-cutouts/vegan-2-sembusek-20261029.webp",
       "available": true,
@@ -358,7 +358,7 @@
         "en": "Four falafel pieces, one kibbeh, two spinach sambousek and hummus",
         "ar": "4 حبات فلافل، حبة كبة، 2 سمبوسك بالسبانخ وحمص بالطحينة"
       },
-      "price": 350,
+      "price": 365,
       "active": true,
       "image": "assets/platter-cutouts/nohut-1-kibbe-2-sembusek-20261029.webp",
       "available": true,
@@ -383,7 +383,7 @@
         "en": "Four falafel pieces, two meat sambousek and hummus",
         "ar": "4 حبات فلافل، حبتا سمبوسك باللحمة وحمص بالطحينة"
       },
-      "price": 300,
+      "price": 310,
       "active": true,
       "image": "assets/platter-cutouts/beyrut-2-kiymali-sembusek.webp",
       "available": true,
@@ -408,7 +408,7 @@
         "en": "Fava beans with garlic, olive oil, parsley and tomato",
         "ar": "فول مع الثوم وزيت الزيتون والبقدونس والبندورة"
       },
-      "price": 160,
+      "price": 170,
       "active": true,
       "image": "assets/platter-cutouts/bakla-no-yogurt-20261029.webp",
       "available": true,
@@ -433,7 +433,7 @@
         "en": "Fava beans served with yogurt",
         "ar": "فول مع اللبن"
       },
-      "price": 180,
+      "price": 185,
       "active": true,
       "image": "assets/platter-cutouts/bakla.webp",
       "available": true,
@@ -458,7 +458,7 @@
         "en": "Chickpeas and crispy Lebanese bread with garlic-tahini yogurt and butter",
         "ar": "حمص مسلوق، لبن بالطحينة والثوم، وخبز لبناني مقرمش"
       },
-      "price": 250,
+      "price": 260,
       "active": true,
       "image": "assets/platter-cutouts/fatte-pair-20261028.webp",
       "available": true,
@@ -483,7 +483,7 @@
         "en": "Lebanese-style fatteh with eggplant",
         "ar": "فتة لبنانية بالباذنجان"
       },
-      "price": 260,
+      "price": 275,
       "active": true,
       "image": "assets/platter-cutouts/fatte-selected-three-20261028.webp",
       "available": true,
@@ -508,7 +508,7 @@
         "en": "Lebanese-style fatteh with butter and mixed nuts",
         "ar": "فتة مغطّاة بالزبدة والمكسرات"
       },
-      "price": 280,
+      "price": 290,
       "active": true,
       "image": "assets/platter-cutouts/fatte-pair-20261028.webp",
       "available": true,
@@ -533,7 +533,7 @@
         "en": "Lebanese-style fatteh with roasted meat",
         "ar": "فتة مع لحم محمّر"
       },
-      "price": 330,
+      "price": 350,
       "active": true,
       "image": "assets/platter-cutouts/kavurmali-fatte-20261027.webp",
       "available": false,
@@ -558,7 +558,7 @@
         "en": "Creamy chickpea and tahini dip",
         "ar": "حمص مهروس مع الطحينة"
       },
-      "price": 160,
+      "price": 170,
       "active": true,
       "image": "assets/meze-cutouts/sade-humus-top.webp",
       "available": true,
@@ -1136,7 +1136,7 @@
       "price": 25,
       "active": true,
       "image": "assets/drinks/eker-small.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Küçük Ayran",
       "order": 39
     },
@@ -1186,7 +1186,7 @@
       "price": 45,
       "active": true,
       "image": "assets/drinks/camlica.jpg",
-      "available": false,
+      "available": true,
       "legacyKey": "Çamlıca Gazoz",
       "order": 41
     },
@@ -1259,9 +1259,9 @@
         "ar": "زجاجة كولا توركا"
       },
       "price": 35,
-      "active": true,
+      "active": false,
       "image": "assets/drinks/cola-bottle.jpg",
-      "available": false,
+      "available": true,
       "legacyKey": "Şişe Cola Turka",
       "order": 44
     },
@@ -1411,7 +1411,7 @@
       "price": 45,
       "active": true,
       "image": "assets/drinks/didi-peach.jpg",
-      "available": false,
+      "available": true,
       "legacyKey": "Didi Şeftali Aromalı Soğuk Çay",
       "order": 50
     },
