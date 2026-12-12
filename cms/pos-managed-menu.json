@@ -1259,7 +1259,7 @@
         "ar": "زجاجة كولا توركا"
       },
       "price": 35,
-      "active": false,
+      "active": true,
       "image": "assets/drinks/cola-bottle.jpg",
       "available": true,
       "legacyKey": "Şişe Cola Turka",
