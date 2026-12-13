@@ -386,7 +386,7 @@
       "price": 310,
       "active": true,
       "image": "assets/platter-cutouts/beyrut-2-kiymali-sembusek.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Beyrut Tabağı",
       "order": 9
     },
@@ -461,7 +461,7 @@
       "price": 260,
       "active": true,
       "image": "assets/platter-cutouts/fatte-pair-20261028.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Tereyağlı Fatte",
       "order": 12
     },
@@ -486,7 +486,7 @@
       "price": 275,
       "active": true,
       "image": "assets/platter-cutouts/fatte-selected-three-20261028.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Patlıcanlı Fatte",
       "order": 13
     },
@@ -511,7 +511,7 @@
       "price": 290,
       "active": true,
       "image": "assets/platter-cutouts/fatte-pair-20261028.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Tereyağında Kuruyemişli Fatte",
       "order": 14
     },
@@ -811,7 +811,7 @@
       "price": 250,
       "active": true,
       "image": "assets/side-cutouts/sides.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Kıymalı Sembusek (4 Adet)",
       "order": 26
     },
@@ -961,7 +961,7 @@
       "price": 200,
       "active": true,
       "image": "assets/salad-cutouts/salads.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Falafel Salatası",
       "order": 32
     },
@@ -986,7 +986,7 @@
       "price": 165,
       "active": true,
       "image": "assets/salad-cutouts/salads.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Tabbule",
       "order": 33
     },
@@ -1011,7 +1011,7 @@
       "price": 185,
       "active": true,
       "image": "assets/salad-cutouts/salads.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Fettuş",
       "order": 34
     },
@@ -1061,7 +1061,7 @@
       "price": 70,
       "active": false,
       "image": "assets/dessert-cutouts/sambali-one-almond.webp",
-      "available": true,
+      "available": false,
       "legacyKey": "Şambali Tatlısı",
       "order": 36
     },
