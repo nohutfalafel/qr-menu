@@ -386,7 +386,7 @@
       "price": 310,
       "active": true,
       "image": "assets/platter-cutouts/beyrut-2-kiymali-sembusek.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Beyrut Tabağı",
       "order": 9
     },
@@ -811,7 +811,7 @@
       "price": 250,
       "active": true,
       "image": "assets/side-cutouts/sides.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Kıymalı Sembusek (4 Adet)",
       "order": 26
     },
@@ -986,7 +986,7 @@
       "price": 165,
       "active": true,
       "image": "assets/salad-cutouts/salads.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Tabbule",
       "order": 33
     },
@@ -1011,7 +1011,7 @@
       "price": 185,
       "active": true,
       "image": "assets/salad-cutouts/salads.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Fettuş",
       "order": 34
     },
