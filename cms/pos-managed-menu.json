@@ -336,7 +336,7 @@
       "price": 325,
       "active": true,
       "image": "assets/platter-cutouts/vegan-2-sembusek-20261029.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Vegan Özel Tabağı",
       "order": 7
     },
@@ -886,7 +886,7 @@
       "price": 180,
       "active": true,
       "image": "assets/products/tgo-9295403_1738157981309.jpg",
-      "available": false,
+      "available": true,
       "legacyKey": "Sarma (6 Adet)",
       "order": 29
     },
