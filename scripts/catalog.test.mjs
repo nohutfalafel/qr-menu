@@ -219,7 +219,7 @@ function readRepositoryText(dir=root, result={}){
     if(['.git','node_modules'].includes(entry.name))continue;
     const full=path.join(dir,entry.name);
     if(entry.isDirectory())readRepositoryText(full,result);
-    else if(entry.isFile()&&/\\.(html|css|js|mjs|json|yml|md|ps1|svg)$/i.test(entry.name)){
+    else if(entry.isFile()&&/\.(html|css|js|mjs|json|yml|md|ps1|svg)$/i.test(entry.name)){
       const rel=path.relative(root,full).split(path.sep).join('/');
       // Avoid scanning this test's own example patterns.
       if(rel!=='scripts/catalog.test.mjs')result[rel]=fs.readFileSync(full,'utf8');
