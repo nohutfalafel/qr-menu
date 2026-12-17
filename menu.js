@@ -1,8 +1,38 @@
 'use strict';
-let lang='tr', category='wrap';
+const defaultCategory='plate';
+let lang='tr', category=defaultCategory;
+let pendingCategory=null;
 const byId=id=>document.getElementById(id);
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const categoryOrder=['all','wrap','plate','fatte','meze','salad','side','dessert','drink'];
+const categoryOrder=['all','plate','wrap','fatte','meze','salad','side','dessert','drink'];
+const menuLanguages=['tr','en','ar'];
+// Keep platter navigation ahead of wraps even when the POS provides the live list.
+function displayCategoryOrder(order){
+ const result=order.slice(),plate=result.indexOf('plate'),wrap=result.indexOf('wrap');
+ if(wrap!==-1&&plate>wrap){result.splice(plate,1);result.splice(wrap,0,'plate');}
+ return result;
+}
+function fallbackCategory(){
+ return categoryOrder.includes(defaultCategory)?defaultCategory:(categoryOrder.includes('all')?'all':categoryOrder[0]||'all');
+}
+function readMenuRoute(){
+ const params=new URLSearchParams(window.location.search);
+ const requestedLanguage=params.get('lang'),requestedCategory=params.get('category');
+ return {language:menuLanguages.includes(requestedLanguage)?requestedLanguage:null,category:requestedCategory};
+}
+function selectRouteCategory(requested){
+ pendingCategory=requested&&/^[a-z][a-z0-9-]*$/.test(requested)&&!categoryOrder.includes(requested)?requested:null;
+ category=categoryOrder.includes(requested)?requested:fallbackCategory();
+}
+function syncMenuUrl(mode='replace',direct=false){
+ try{
+  const url=new URL(window.location.href);
+  url.searchParams.set('lang',lang);
+  url.searchParams.set('category',pendingCategory||category);
+  if(direct)url.hash='fullMenu';
+  if(url.href!==window.location.href)window.history[mode+'State'](null,'',url.href);
+ }catch(_){/* Menu selection still works when browser history is unavailable. */}
+}
 const categoryCrops={wrap:[170,495,35,40],plate:[304,497,38,38],fatte:[451,497,41,38],meze:[560,497,41,38],salad:[689,497,43,38],side:[832,495,41,41],dessert:[951,496,41,40]};
 const categoryIcons={all:'#all',wrap:'🌯',plate:'🧆',fatte:'🥣',meze:'🥣',salad:'🥗',side:'🥟',dessert:'🍰',drink:'#drink'};
 const descriptions={all:['Lübnan mutfağından taze ve doğal lezzetler','Fresh Lebanese flavours, made with care'],wrap:['Taptaze malzemeler, bol lezzet','Freshly made wraps, packed with flavour'],plate:['Doyurucu tabaklar, doğal lezzetler','Hearty platters full of Lebanese flavours'],fatte:['Lübnan mutfağının sıcacık klasiği','Warm and comforting Lebanese-style fatteh'],meze:['Sofranıza renk katan mezeler','A delicious selection of appetizers'],salad:['Taze, hafif ve renkli','Fresh, light and colourful'],side:['Lezzeti tamamlayan seçenekler','Tasty additions to your meal'],dessert:['Yemeğinize tatlı bir son','A sweet finish to your meal'],drink:['Serinletici ve doğal içecekler','Cold drinks, mineral water and Turkish tea']};
@@ -383,7 +413,7 @@ function productVisual(item,index){
 }
 function renderCategories(){
  byId('categories').setAttribute('aria-label',lang==='ar'?'أقسام القائمة':lang==='tr'?'Menü kategorileri':'Menu categories');
- byId('categories').innerHTML=categoryOrder.map(key=>{
+ byId('categories').innerHTML=displayCategoryOrder(categoryOrder).map(key=>{
   const row=categories.find(c=>c[0]===key),label=lang==='ar'?arabicMenu.categories[key]:row[lang==='tr'?1:2],icon=categoryIcons[key]||'🧆';
   const crop=categoryCrops[key];
   const visual=crop?`<svg viewBox="${crop.join(' ')}" aria-hidden="true"><image href="assets/menu-reference.webp" width="1230" height="1278"/></svg>`:icon.startsWith('#')?`<svg aria-hidden="true"><use href="${icon}"/></svg>`:icon;
@@ -467,15 +497,13 @@ function setLanguage(next){
  try{localStorage.setItem('nohut-lang',lang);}catch(_){}
  renderCategories();renderMenu();updateReviewsCarousel();
 }
-byId('tr').addEventListener('click',()=>setLanguage('tr'));
-byId('en').addEventListener('click',()=>setLanguage('en'));
-byId('ar').addEventListener('click',()=>setLanguage('ar'));
+for(const code of menuLanguages)byId(code).addEventListener('click',()=>{setLanguage(code);syncMenuUrl('push');});
 byId('search').addEventListener('input',renderMenu);
 byId('categories').addEventListener('click',event=>{
  const button=event.target.closest('[data-category]');if(!button)return;
- category=button.dataset.category;byId('search').value='';
+ pendingCategory=null;category=button.dataset.category;byId('search').value='';
  byId('categories').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- renderMenu();
+ renderMenu();syncMenuUrl('push',true);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(window.scrollY>byId('categories').offsetTop)byId('fullMenu').scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
 });
@@ -546,6 +574,23 @@ reviewsTrack.addEventListener('pointerup',finishReviewDrag);
 reviewsTrack.addEventListener('pointercancel',finishReviewDrag);
 reviewsTrack.addEventListener('pointerleave',()=>{if(reviewDrag&&!reviewDrag.active)reviewDrag=null;});
 let initialLanguage='tr';try{const saved=localStorage.getItem('nohut-lang');if(['tr','ar','en'].includes(saved))initialLanguage=saved;}catch(_){}
-setLanguage(initialLanguage);
+const initialRoute=readMenuRoute();
+selectRouteCategory(initialRoute.category);
+setLanguage(initialRoute.language||initialLanguage);
+syncMenuUrl();
+window.addEventListener('popstate',()=>{
+ const route=readMenuRoute();
+ selectRouteCategory(route.category);
+ byId('search').value='';
+ setLanguage(route.language||initialLanguage);
+});
+window.addEventListener('nohut:managed-updated',()=>{
+ if(pendingCategory&&categoryOrder.includes(pendingCategory)){
+  category=pendingCategory;
+  renderCategories();renderMenu();
+ }
+ pendingCategory=null;
+ syncMenuUrl();
+});
 // Refresh the visible QR menu once Pages CMS prices have been fetched.
 window.addEventListener('nohut:prices-updated', renderMenu);
