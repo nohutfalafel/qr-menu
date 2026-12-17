@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Nohut Falafel — offline cookie preference test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3e8;color:#123e30;font:16px/1.5 system-ui,sans-serif}main{max-width:660px;margin:auto;padding:18px 18px 190px}header{padding:18px;background:#123e30;color:#f7f3e8;border-radius:16px;text-align:center}header h1{margin:4px 0;font-size:24px}header p{margin:0;font-size:13px}section{margin:20px 0}button{font:inherit;color:#123e30;background:#fffdf8;border:1px solid #123e30;border-radius:9px;min-height:44px;padding:8px 12px;cursor:pointer}button:focus-visible{outline:3px solid #bd8a36;outline-offset:3px}button[aria-pressed=true]{background:#123e30;color:white}label{display:block;font-weight:650;margin:10px 0 6px}select{font:inherit;padding:8px;max-width:100%}.controls{display:flex;flex-wrap:wrap;gap:8px}.panel{background:#fffdf8;border:1px solid #b9baab;border-radius:14px;padding:16px}small{display:block}#events{padding-inline-start:25px;min-height:2em;overflow-wrap:anywhere}#banner{position:fixed;bottom:12px;inset-inline:12px;max-width:540px;margin:auto;background:#fffdf8;border:1px solid #b3a77b;border-radius:16px;padding:14px;box-shadow:0 5px 28px #123e3029;max-height:70vh;overflow:auto}#banner h2{margin:0 0 5px;font-size:17px}#banner p{margin:0 0 10px;font-size:14px}#banner .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#details{width:100%;border:0;text-decoration:underline;background:transparent;min-height:36px;padding:4px}#description{font-size:13px;border-top:1px solid #d8d2c3;margin-top:6px;padding-top:8px}#description[hidden],#banner[hidden]{display:none}footer{margin-top:20px;text-align:center}#status{font-weight:600}.test-note{font-size:13px;color:#69634e}html[dir=rtl] main{text-align:start}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Nohut Falafel</h1><p>QR MENU · OFFLINE TEST ONLY</p></header>
+<section class="panel">
+<label for="mode">Synthetic test mode</label>
+<select id="mode"><option value="auto">Auto accept until rejected (simulation)</option><option value="manual">Explicit opt-in (production candidate)</option></select>
+<label>Menu language</label>
+<div class="controls" id="languages"><button data-lang="tr" aria-pressed="true">Türkçe</button><button data-lang="en" aria-pressed="false">English</button><button data-lang="ar" aria-pressed="false">العربية</button></div>
+<p class="test-note">Only predefined synthetic events in this page's memory. Nothing is stored, transmitted, or sent to PostHog. This is not the real menu.</p>
+</section>
+<section class="panel">
+<h2 id="sim-title">Simulate menu actions</h2>
+<div class="controls"><button data-event="category_plate" id="plate">Porsiyonlar</button><button data-event="category_wrap" id="wrap">Dürümler</button><button data-event="delivery_click" id="delivery">Trendyol Go</button></div>
+<p id="status" role="status"></p>
+<strong>Synthetic events: <span id="count">0</span></strong>
+<ol id="events"></ol>
+<button id="reset">Reset test</button>
+</section>
+<footer><button id="prefs">Çerez Tercihleri</button></footer>
+</main>
+<aside id="banner" aria-labelledby="banner-title">
+<h2 id="banner-title">Çerez Tercihleri</h2>
+<p id="banner-text">İsteğe bağlı analitik çerezlere izin verin.</p>
+<div class="actions"><button id="reject">Reddet</button><button id="accept">Kabul Et</button></div>
+<button id="details" aria-expanded="false" aria-controls="description">Detaylar</button>
+<div id="description" hidden></div>
+</aside>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const copy={
+tr:{heading:'Çerez Tercihleri',text:'İsteğe bağlı analitik çerezlere izin verin.',reject:'Reddet',accept:'Kabul Et',details:'Detaylar',description:'Dil, menü bölümleri, ürün görüntülemeleri, aktif süre ve sipariş bağlantısı tıklamaları. Bu çevrimdışı test gerçek veri toplamaz.',plate:'Porsiyonlar',wrap:'Dürümler'},
+en:{heading:'Cookie Preferences',text:'Allow optional analytics cookies.',reject:'Decline',accept:'Accept',details:'Details',description:'Language, menu sections, product views, active time and delivery link clicks. This offline test collects no real data.',plate:'Platters',wrap:'Wraps'},
+ar:{heading:'تفضيلات ملفات تعريف الارتباط',text:'السماح بملفات التحليل الاختيارية.',reject:'رفض',accept:'قبول',details:'التفاصيل',description:'اللغة والأقسام ومشاهدة المنتجات والوقت النشط والنقر على روابط الطلب. هذا اختبار دون اتصال لا يجمع بيانات حقيقية.',plate:'الأطباق',wrap:'السندويشات'}
+};
+let language='tr',decision=null,events=[],mode='auto';
+function simulatedEnabled(){return decision==='accept'||(mode==='auto'&&decision===null);}
+function update(){byId('status').textContent=simulatedEnabled()?'SIMULATED analytics ON':'SIMULATED analytics OFF';byId('count').textContent=String(events.length);byId('events').replaceChildren(...events.map(e=>{const item=document.createElement('li');item.textContent=e;return item;}));}
+function add(event){if(simulatedEnabled())events.push('SYNTHETIC: '+event);update();}
+function details(open){byId('details').setAttribute('aria-expanded',String(open));byId('description').hidden=!open;}
+function choose(value){decision=value;byId('banner').hidden=true;details(false);update();}
+function reset(){mode=byId('mode').value;decision=null;events=[];byId('banner').hidden=false;details(false);add('menu_open');}
+function translate(){const t=copy[language];document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';for(const [id,key] of [['banner-title','heading'],['banner-text','text'],['reject','reject'],['accept','accept'],['details','details'],['description','description'],['prefs','heading'],['plate','plate'],['wrap','wrap']])byId(id).textContent=t[key];for(const button of document.querySelectorAll('[data-lang]'))button.setAttribute('aria-pressed',String(button.dataset.lang===language));}
+byId('accept').addEventListener('click',()=>choose('accept'));
+byId('reject').addEventListener('click',()=>choose('reject'));
+byId('details').addEventListener('click',()=>details(byId('description').hidden));
+byId('prefs').addEventListener('click',()=>{byId('banner').hidden=false;byId('reject').focus();});
+byId('mode').addEventListener('change',reset);
+byId('reset').addEventListener('click',reset);
+document.querySelectorAll('[data-event]').forEach(button=>button.addEventListener('click',()=>add(button.dataset.event)));
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{if(language!==button.dataset.lang){language=button.dataset.lang;translate();add('language_change');}}));
+translate();reset();
+</script>
+</body>
+</html>
