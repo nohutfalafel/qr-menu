@@ -23,8 +23,8 @@
  let campaigns=[];
  let returnFocus=null;
  let renderedKey='';
- function isActive(campaign,now){
-  if(campaign.active!==true)return false;
+ function isActive(campaign,now,explicitlySelected=false){
+  if(!explicitlySelected&&campaign.active!==true)return false;
   for(const field of ['startsAt','endsAt'])if(campaign[field]&&Number.isNaN(Date.parse(campaign[field])))return false;
   return (!campaign.startsAt||now>=Date.parse(campaign.startsAt))&&(!campaign.endsAt||now<Date.parse(campaign.endsAt));
  }
@@ -52,8 +52,10 @@
  }
  function render(){
   const lang=language(),t=copy[lang],now=Date.now();
-  // A temporary storefront pause takes priority over all CMS campaign updates.
-  campaigns=section.dataset.enabled==='false'?[]:(Array.isArray(window.nohutCampaigns)?window.nohutCampaigns:[]).filter(c=>isActive(c,now));
+  // Storefront override: when an explicit list is provided, only those offers are active.
+  // This survives POS/CMS refreshes while respecting any scheduled start/end dates.
+  const selected=new Set((section.dataset.onlyCampaigns||'').split(',').map(id=>id.trim()).filter(Boolean));
+  campaigns=section.dataset.enabled==='false'?[]:(Array.isArray(window.nohutCampaigns)?window.nohutCampaigns:[]).filter(c=>selected.size?selected.has(c.id)&&isActive(c,now,true):isActive(c,now));
   const key=JSON.stringify([lang,campaigns]);
   if(key===renderedKey)return;
   renderedKey=key;
