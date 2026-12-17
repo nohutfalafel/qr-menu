@@ -176,3 +176,60 @@ test('İçli Köfte is offered as one transparent cutout for 110 TL',()=>{
   assert.match(image,/<svg /);
   assert.match(image,/clipPath/);
 });
+
+
+// Verify local resource references before asset cleanup and future menu changes.
+function collectLocalReferences(files){
+  const out=[];
+  function add(from,to){out.push({from,to});}
+  function resolving(owner,value){
+    const ref=value.trim().split(/[?#]/)[0];
+    if(!ref||!/^[A-Za-z0-9_./%-]+$/.test(ref)||ref.startsWith("/"))return null;
+    const parts=owner.split("/").slice(0,-1);
+    for(const part of ref.split("/")){
+      if(part===".."){if(!parts.length)return null;parts.pop();}
+      else if(part&&part!==".")parts.push(part);
+    }
+    return parts.join("/");
+  }
+  for(const [file,source] of Object.entries(files)){
+    const literals=/(?<![A-Za-z0-9_./%:-])(?:\.\.\/)*(?:assets\/[A-Za-z0-9_./%-]+\.(?:png|jpe?g|webp|svg|gif|ttf|woff2?|txt|json)|cms\/[A-Za-z0-9_./%-]+\.json)\b/gi;
+    for(const match of source.matchAll(literals)){
+      const to=match[0].replace(/^(?:\.\.\/)+/,"");
+      // The legacy admin placeholder is an example, not a resource request.
+      if(file==="adminfalafel/index.html"&&to==="assets/products/urun.png")continue;
+      add(file,to);
+    }
+    if(/\.(?:html|svg)$/i.test(file)){
+      for(const match of source.matchAll(/\b(?:src|href|poster)\s*=\s*(["'])(.*?)\1/gis)){
+        const to=resolving(file,match[2]);if(to)add(file,to);
+      }
+    }
+    if(/\.css$/i.test(file)){
+      for(const match of source.matchAll(/\burl\(\s*(?:(["'])(.*?)\1|([^)\s]+))\s*\)/gs)){
+        const to=resolving(file,match[2]??match[3]);if(to)add(file,to);
+      }
+    }
+  }
+  return out;
+}
+
+function readRepositoryText(dir=root, result={}){
+  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    if(['.git','node_modules'].includes(entry.name))continue;
+    const full=path.join(dir,entry.name);
+    if(entry.isDirectory())readRepositoryText(full,result);
+    else if(entry.isFile()&&/\\.(html|css|js|mjs|json|yml|md|ps1|svg)$/i.test(entry.name)){
+      const rel=path.relative(root,full).split(path.sep).join('/');
+      // Avoid scanning this test's own example patterns.
+      if(rel!=='scripts/catalog.test.mjs')result[rel]=fs.readFileSync(full,'utf8');
+    }
+  }
+  return result;
+}
+test('all literal local assets, catalog files, HTML and CSS resources exist',()=>{
+  const refs=collectLocalReferences(readRepositoryText());
+  assert.ok(refs.length>200,'Unexpectedly empty reference scan');
+  const missing=refs.filter(({to})=>!fs.existsSync(path.join(root,to)));
+  assert.deepEqual(missing,[]);
+});

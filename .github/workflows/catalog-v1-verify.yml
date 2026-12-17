@@ -2,6 +2,10 @@ name: QR catalog v1 consistency
 on:
   push:
     paths:
+      - 'assets/**'
+      - 'index.html'
+      - '*.css'
+      - 'campaigns*.js'
       - 'cms/catalog-v1.json'
       - 'cms/product-ids.json'
       - 'scripts/**'
@@ -9,6 +13,10 @@ on:
       - '.github/workflows/catalog-v1-verify.yml'
   pull_request:
     paths:
+      - 'assets/**'
+      - 'index.html'
+      - '*.css'
+      - 'campaigns*.js'
       - 'menu-data.js'
       - 'menu-ar.js'
       - 'menu.js'

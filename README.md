@@ -1,29 +1,29 @@
 # Nohut Falafel QR menu
 
-Live page: https://abdallahkhayroun00-crypto.github.io/brand-management-proposal/nohut-menu/
+Official customer menu: https://nohutfalafel.github.io/qr-menu/
+Short address: https://nohutfalafel.github.io/
 
-A static, view-only Turkish/English restaurant menu. The five contact/delivery links point to the existing Maps, Instagram, phone, Trendyol Go and Yemeksepeti destinations. No ordering form or backend is added.
+A read-only restaurant menu in Turkish, English and Arabic. Contact links lead to the restaurant's Maps, Instagram, telephone, Trendyol Go, Yemeksepeti and Migros Yemek. The Migros link temporarily points to its platform homepage until the Serdivan restaurant URL is confirmed. No customer cart, ordering form, payment processing or private POS data is hosted here.
 
-## Content
+## Menu and asset layout
 
-- `menu-data.js` preserves all 51 existing menu records, including prices and ingredient descriptions.
-- `menu.js` handles translated presentation, nine category filters, accent-insensitive search and empty results. Eker Ayran and spicy/mild Doğanay labels follow the owner's supplied information.
-- `menu.css` implements the approved warm Mediterranean direction, a six-column desktop grid, four-column tablet grid and two-column phone grid.
-- `assets/menu-reference.jpeg` is the user-supplied approved visual. SVG viewBoxes display its product illustrations and category icons. Product names and prices remain live HTML. These reference illustrations are not represented as photographs of the restaurant's actual dishes.
-- `assets/original-logo.jpeg` preserves the supplied restaurant logo photo.
-- The former product-image URLs remain in `photoMap` for drinks outside the visual reference, with illustration fallbacks if a source fails.
+- `index.html`, `menu.css`, `fonts.css`, `menu.js`, `menu-data.js`, `menu-ar.js`: customer interface, language/category links, search and offline catalog fallback. Porsiyonlar is the default category.
+- `campaigns-data.js`, `campaigns.js`, `campaigns.css`: campaign display.
+- `cms/`, `cms-live.js`, `cms-pos-live.js`, `.pages.yml`: Pages CMS and POS-managed menu data. See [CMS_SETUP.md](CMS_SETUP.md) and [CATALOG_V1.md](CATALOG_V1.md).
+- `services/qr-publisher/`: Windows-local publisher bridge. See its README. Never commit credentials.
+- `assets/`: menu photography, cutouts, fonts and source records. The live hero and menu reference use WebP; original source files and font licence notices are retained. The original logo photo and supplied visual references are retained for design provenance. Original hero art was generated from the supplied design; the interface text is live HTML.
+- `adminfalafel/`: legacy browser-only draft interface and Pages CMS link; not the authoritative live publisher.
+- `2li-menu-a3.html`: print layout retained for restaurant marketing.
 
-Seven drink prices were already unspecified: Çamlıca Gazoz; Beypazarı mandarin mineral water; the three Didi flavours; the two Sarıyer flavours. They stay unspecified. Do not substitute the unverified numbers drawn in the design mockup. There is no drink-photo warning banner.
+## Validation
 
-## Hero asset
+```sh
+node scripts/generate-catalog.mjs --check
+node --test scripts/catalog.test.mjs
+```
 
-`assets/hero.png` was prepared with the built-in image generation tool from the supplied design and original logo photo. The production prompt requests a 3:1 warm sunlit stone-wall scene matching the supplied reference, a large round Nohut Falafel hanging sign on the left, blank warm ivory plaster in the centre for live HTML text, and falafel/hummus/herbs/olives/pita/tomatoes on the right; remove all central text, language toggle and website interface. The actual title, tagline, description, features and language buttons are HTML, not baked into the artwork.
+The catalog consistency workflow checks stable product IDs, languages, prices, images, generated catalog parity and local resource references. Do not remove any asset referenced by the website, current or fallback catalog, campaign, print page or source records.
 
-Fonts are hosted locally; their OFL licenses are in `assets/fonts/`.
+## Cleanup
 
-## Verification
-
-- JavaScript syntax checks and whitespace check passed.
-- Every original menu record was compared with the previous version: exact match for all 51 records.
-- Browser checks: 51 items under All, 5 wraps, 17 drinks, Eker search returns 2, empty search state, TR/EN translation, 390px phone and 768px tablet layouts, no document horizontal overflow.
-- GitHub Pages remains at the existing `/nohut-menu/` path. The repository's root proposal site is unaffected.
+Phase 1 retains a full pre-cleanup snapshot at commit `cd0ce6a74bbea87d097e30938a2d4898e9b72b80` on branch `backup/qr-menu-before-cleanup-20261217`. Old unreferenced images and the obsolete one-time folder migration workflow were removed from the working tree; historical commits are not rewritten. This backup remains the restore source.
