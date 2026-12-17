@@ -1036,7 +1036,7 @@
       "price": 150,
       "active": true,
       "image": "assets/dessert-cutouts/lubnan-geceleri-poster-bowl.webp",
-      "available": false,
+      "available": true,
       "legacyKey": "Layali Lübnan",
       "order": 35
     },
