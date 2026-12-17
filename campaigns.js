@@ -52,7 +52,8 @@
  }
  function render(){
   const lang=language(),t=copy[lang],now=Date.now();
-  campaigns=(Array.isArray(window.nohutCampaigns)?window.nohutCampaigns:[]).filter(c=>isActive(c,now));
+  // A temporary storefront pause takes priority over all CMS campaign updates.
+  campaigns=section.dataset.enabled==='false'?[]:(Array.isArray(window.nohutCampaigns)?window.nohutCampaigns:[]).filter(c=>isActive(c,now));
   const key=JSON.stringify([lang,campaigns]);
   if(key===renderedKey)return;
   renderedKey=key;
