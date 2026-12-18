@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nohut Rezervasyon">
-<link rel="stylesheet" href="style.css?v=20261218d">
+<link rel="stylesheet" href="style.css?v=20261218e">
 </head>
 <body>
 <header class="hero">
@@ -130,6 +130,12 @@
       <ul class="t-food" id="t-food"></ul>
       <p class="t-note" id="t-note"></p>
     </article>
+    <form id="link" class="link-phone" hidden novalidate>
+      <label class="field"><span>Telefon numaranızı bağlayın</span>
+        <input id="l-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+      <button class="go wide" id="l-go">Numaramı bağla</button>
+      <p class="fine">Bağladıktan sonra bu rezervasyonu ve geçmişinizi telefon numaranızla bulursunuz.</p>
+    </form>
     <div class="actions">
       <button type="button" class="go wide" id="notify">Durum değişince bana haber ver</button>
       <a class="ghost" id="calendar" download="nohut-rezervasyon.ics">Takvime ekle</a>
@@ -153,6 +159,6 @@
 </footer>
 
 <dialog id="sheet"><form method="dialog" class="sheet-body" id="sheet-body"></form></dialog>
-<script type="module" src="app.js?v=20261218d"></script>
+<script type="module" src="app.js?v=20261218e"></script>
 </body>
 </html>
