@@ -334,7 +334,21 @@ async function reload() {
     showTicket(access.token ? await api({action: 'status', token: access.token})
       : access.phone ? await api({action: 'lookup', ref: access.ref, phone: access.phone})
       : (await api({action: 'find', ref: access.ref})).active);
-  } catch (e) { if (e.code !== 'limit') showError(e); }
+  } catch (e) {
+    if (e.code === 'limit') return;
+    // A booking remembered on this phone that no longer exists (deleted or
+    // too old): forget it quietly and open the search instead of an error.
+    if (!current) {
+      const old = recall() || {};
+      remember({...(old.phone ? {phone: old.phone} : {}), ...(old.name ? {name: old.name} : {}), ...(old.full ? {full: old.full} : {})});
+      access = null;
+      if (location.hash) history.replaceState(null, '', location.pathname);
+      if (old.phone && !$('f-phone').value) $('f-phone').value = old.phone.startsWith('+90') ? '0' + old.phone.slice(3) : old.phone;
+      switchView('find');
+      return;
+    }
+    showError(e);
+  }
 }
 function startPolling() { clearInterval(poll); poll = setInterval(() => { if (!document.hidden) reload(); }, 30000); }
 
@@ -565,7 +579,9 @@ function init() {
   if (saved?.phone && !$('phone').value) $('phone').value = saved.phone.startsWith('+90') ? '0' + saved.phone.slice(3) : saved.phone;
   for (const t of document.querySelectorAll('.tab')) t.onclick = () => {
     if (t.dataset.view === 'find' && current) return switchView('ticket');
-    if (t.dataset.view === 'find' && (saved?.token || saved?.ref)) { access = saved; return reload(); }
+    const kept = recall();
+    if (t.dataset.view === 'find' && (kept?.token || kept?.ref)) { access = kept; return reload(); }
+    if (t.dataset.view === 'find' && kept?.phone && !$('f-phone').value) $('f-phone').value = kept.phone.startsWith('+90') ? '0' + kept.phone.slice(3) : kept.phone;
     switchView(t.dataset.view);
   };
   const hash = location.hash.slice(1);
