@@ -100,12 +100,17 @@
   <form id="find" class="view" hidden novalidate>
     <section class="step">
       <h2><span class="no">—</span>Rezervasyonunuzu bulun</h2>
-      <p class="fine">Rezervasyon numarası ve telefonunuz birlikte gerekir.</p>
-      <label class="field"><span>Rezervasyon no</span>
-        <input id="f-ref" autocapitalize="characters" maxlength="8" placeholder="Örn. 3FA9C21B" required></label>
+      <p class="fine">Rezervasyon numarası <b>veya</b> telefon numarası yeterli. Telefonla aktif rezervasyonunuzu ve geçmişinizi görürsünüz.</p>
       <label class="field"><span>Telefon</span>
-        <input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
+        <input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+      <p class="fine or">veya</p>
+      <label class="field"><span>Rezervasyon no</span>
+        <input id="f-ref" autocapitalize="characters" maxlength="8" placeholder="Örn. 3FA9C21B"></label>
       <button class="go wide" id="f-go">Göster</button>
+      <section class="history" id="f-history" hidden>
+        <h3>Aktif rezervasyonunuz yok. Geçmiş rezervasyonlarınız:</h3>
+        <ul id="f-list"></ul>
+      </section>
     </section>
   </form>
 

@@ -28,7 +28,7 @@ const ERR = {
   conflict: 'Bu masa az önce doldu. Başka bir masa veya saat seçin.',
   slot: 'Bu saat rezervasyona açık değil.',
   limit: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.',
-  lookup: 'Bu rezervasyon numarası ve telefonla kayıt bulunamadı.',
+  lookup: 'Bu bilgilerle rezervasyon bulunamadı.',
   stale: 'Rezervasyon az önce değişti. Güncel hali gösteriliyor.',
   reference: 'Rezervasyon numarası hatalı.',
 };
@@ -295,7 +295,7 @@ function showTicket(r) {
   const on = notifyOn && localStorage.getItem('nohut-notify') === r.reference;
   $('notify').textContent = on ? 'Bildirimler açık ✓' : 'Durum değişince bana haber ver';
   $('notify').disabled = on;
-  $('notify').hidden = tone === 'no';
+  $('notify').hidden = tone === 'no' || (!access?.token && !access?.phone);
   if (before && before !== r.state && notifyOn) notifyChange(label);
   startPolling();
   if (first || before !== r.state) loadHistory();
@@ -332,7 +332,8 @@ async function reload() {
   if (!access) return;
   try {
     showTicket(access.token ? await api({action: 'status', token: access.token})
-      : await api({action: 'lookup', ref: access.ref, phone: access.phone}));
+      : access.phone ? await api({action: 'lookup', ref: access.ref, phone: access.phone})
+      : (await api({action: 'find', ref: access.ref})).active);
   } catch (e) { if (e.code !== 'limit') showError(e); }
 }
 function startPolling() { clearInterval(poll); poll = setInterval(() => { if (!document.hidden) reload(); }, 30000); }
@@ -478,16 +479,40 @@ function openCancel() {
 }
 
 // ---- lookup --------------------------------------------------------------------------
+// Owner 2026-12-18: ONE of reservation number or phone is enough. The phone
+// opens the active booking; with none active the older ones are listed.
+function pastList(items, phone) {
+  $('f-list').replaceChildren(...items.map(h => {
+    const {date, time} = slotLocal(h.slot);
+    const [label, tone] = STATE[h.state] || [h.state, ''];
+    return el('li', {}, el('span', {className: 'h-when', textContent: `${dayLabel(date)} · ${time}`}),
+      el('span', {className: 'h-what', textContent: `${h.party} kişi · ${h.reference}`}),
+      el('span', {className: 'state small ' + tone, textContent: label}));
+  }));
+  $('f-history').hidden = !items.length;
+}
 async function find(e) {
   e.preventDefault();
-  const ref = $('f-ref').value.trim().toUpperCase(), phone = normalizePhone($('f-phone').value);
-  if (!/^[A-F0-9]{8}$/.test(ref)) return showError({message: 'Rezervasyon numarası 8 karakterdir (ör. 3FA9C21B).'});
-  if (!phone) return showError({message: 'Telefon numarasını 05xx xxx xx xx şeklinde yazın.'});
+  const rawRef = $('f-ref').value.trim().toUpperCase(), rawPhone = $('f-phone').value.trim();
+  const ref = rawRef, phone = rawPhone ? normalizePhone(rawPhone) : '';
+  $('f-history').hidden = true;
+  if (!ref && !rawPhone) return showError({message: 'Telefon numaranızı veya rezervasyon numaranızı yazın.'});
+  if (ref && !/^[A-F0-9]{8}$/.test(ref)) return showError({message: 'Rezervasyon numarası 8 karakterdir (ör. 3FA9C21B).'});
+  if (rawPhone && !phone) return showError({message: 'Telefon numarasını 05xx xxx xx xx şeklinde yazın.'});
   try {
-    access = {ref, phone}; showTicket(await api({action: 'lookup', ref, phone}));
+    if (!ref || !phone) {
+      const res = await api(phone ? {action: 'find', phone} : {action: 'find', ref});
+      if (!res.active) { access = null; return pastList(res.items || [], phone); }
+      access = phone ? {ref: res.active.reference, phone} : {ref: res.active.reference};
+      showTicket(res.active);
+      if (!phone) return;
+    } else {
+      access = {ref, phone}; showTicket(await api({action: 'lookup', ref, phone}));
+    }
+    const saved = access.ref;
     // Kept on this device (also for the Home Screen app, which has its own storage).
     const old = recall();
-    if (!old?.token || old.phone !== phone) remember({ref, phone, ...(old?.phone === phone ? {name: old.name, full: old.full} : {})});
+    if (!old?.token || old.phone !== phone) remember({ref: saved, phone, ...(old?.phone === phone ? {name: old.name, full: old.full} : {})});
   }
   catch (err) { access = null; showError(err); }
 }

@@ -243,3 +243,6 @@ dialog::backdrop{background:rgba(18,62,48,.45)}
     transform:translateX(-50%);right:auto;box-sizing:border-box}
   .bar{border-radius:18px 18px 0 0}
 }
+
+.fine.or{text-align:center;margin:2px 0;font-weight:700}
+#f-history{margin-top:16px}
