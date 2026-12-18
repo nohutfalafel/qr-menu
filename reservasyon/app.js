@@ -507,11 +507,13 @@ function pastList(items, phone) {
 }
 async function find(e) {
   e.preventDefault();
-  const rawRef = $('f-ref').value.trim().toUpperCase(), rawPhone = $('f-phone').value.trim();
-  const ref = rawRef, phone = rawPhone ? normalizePhone(rawPhone) : '';
+  const ref = normalizeRef($('f-ref').value), rawPhone = $('f-phone').value.trim();
+  const phone = rawPhone ? normalizePhone(rawPhone) : '';
   $('f-history').hidden = true;
   if (!ref && !rawPhone) return showError({message: 'Telefon numaranızı veya rezervasyon numaranızı yazın.'});
-  if (ref && !/^[A-F0-9]{8}$/.test(ref)) return showError({message: 'Rezervasyon numarası 8 karakterdir (ör. 3FA9C21B).'});
+  if (ref && !/^([A-F0-9]{8}|NF-[A-Z2-9]{4})$/.test(ref)) return showError({message: 'Rezervasyon numarasını mesajdaki gibi yazın (ör. NF-5N4S veya 3FA9C21B).'});
+  // NF-XXXX: booked by the restaurant (phone / WhatsApp / Instagram).
+  const staffRef = ref.startsWith('NF-');
   if (rawPhone && !phone) return showError({message: 'Telefon numarasını 05xx xxx xx xx şeklinde yazın.'});
   try {
     if (!ref || !phone) {
@@ -528,7 +530,18 @@ async function find(e) {
     const old = recall();
     if (!old?.token || old.phone !== phone) remember({ref: saved, phone, ...(old?.phone === phone ? {name: old.name, full: old.full} : {})});
   }
-  catch (err) { access = null; showError(err); }
+  catch (err) {
+    access = null;
+    showError(staffRef && !phone
+      ? {message: `${ref} restoranda alınmış bir rezervasyon. Telefon numaranızla deneyin; görünmüyorsa restorana WhatsApp'tan yazın.`}
+      : err);
+  }
+}
+// "nf 5n4s", "NF5N4S", "nf-5n4s" → "NF-5N4S"; "3fa9 c21b" → "3FA9C21B".
+function normalizeRef(raw) {
+  const s = String(raw || '').toUpperCase().replace(/[\s\-–—_.·]/g, '');
+  const nf = /^NF([A-Z0-9]{4})$/.exec(s);
+  return nf ? 'NF-' + nf[1] : s;
 }
 
 // ---- views ---------------------------------------------------------------------------
