@@ -284,6 +284,7 @@ function showTicket(r) {
     .flatMap(([k, v]) => [el('dt', {textContent: k}), el('dd', {textContent: String(v)})]));
   const food = Array.isArray(r.food) ? r.food : [];
   $('t-food').replaceChildren(...food.map(f => el('li', {}, el('span', {textContent: `${f.qty} × ${f.name}`}), el('span', {textContent: tl(priceOf(f.name) * f.qty)}))));
+  paintBill(r);
   if (food.length) $('t-food').append(el('li', {}, el('strong', {textContent: 'Tahmini toplam · restoranda ödeme'}), el('strong', {textContent: tl(foodTotal(food))})));
   $('t-note').textContent = r.proposal ? (r.proposal.kind === 'cancel' ? 'İptal talebiniz restorana iletildi. Onaylanınca burada görünecek.'
     : 'Değişiklik talebiniz restorana iletildi. Onaylanınca burada görünecek.')
@@ -552,6 +553,46 @@ async function find(e) {
       : err);
   }
 }
+// Closed bill (sent by the restaurant after payment): lines, discount, total.
+const kurus = c => tl(Math.round(c) / 100);
+function billRows(b) {
+  return [
+    ...b.lines.map(l => [`${l.qty} × ${l.name}`, kurus(l.cents * l.qty)]),
+    ...(b.discountCents > 0 ? [[`İndirim %${b.discountPercent}`, '−' + kurus(b.discountCents)]] : []),
+  ];
+}
+function paintBill(r) {
+  const b = r.bill;
+  $('t-bill').hidden = !b || !Array.isArray(b.lines);
+  if ($('t-bill').hidden) return;
+  $('b-lines').replaceChildren(...billRows(b).map(([a, v]) => el('li', {}, el('span', {textContent: a}), el('span', {textContent: v}))),
+    el('li', {}, el('strong', {textContent: 'Toplam'}), el('strong', {textContent: kurus(b.totalCents)})));
+  $('b-save').onclick = () => saveBill(r);
+}
+// A PNG slip the guest can keep (works on iPhone: the image opens to save).
+function saveBill(r) {
+  const b = r.bill, rows = billRows(b), W = 576, pad = 36, lh = 34;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = W; c.height = 330 + rows.length * lh;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#16302a';
+  let y = 70;
+  const center = (t, f) => { g.font = f; g.textAlign = 'center'; g.fillText(t, W / 2, y); };
+  center('NOHUT FALAFEL', 'bold 34px Georgia, serif'); y += 34;
+  center('Hesap Özeti · Mali fiş değildir', '20px sans-serif'); y += 40;
+  const {date, time} = slotLocal(r.slot);
+  center(`${r.reference} · ${dayLabel(date)} ${time} · ${r.party} kişi`, '20px sans-serif'); y += 26;
+  g.fillRect(pad, y, W - 2 * pad, 2); y += 40;
+  g.font = '22px sans-serif';
+  for (const [a, v] of rows) { g.textAlign = 'left'; g.fillText(a.slice(0, 34), pad, y); g.textAlign = 'right'; g.fillText(v, W - pad, y); y += lh; }
+  g.fillRect(pad, y - 14, W - 2 * pad, 2); y += 24;
+  g.font = 'bold 28px sans-serif'; g.textAlign = 'left'; g.fillText('TOPLAM', pad, y); g.textAlign = 'right'; g.fillText(kurus(b.totalCents), W - pad, y); y += 56;
+  center('Teşekkür ederiz, yine bekleriz!', 'italic 22px Georgia, serif');
+  c.toBlob(blob => {
+    const a = el('a', {href: URL.createObjectURL(blob), download: `nohut-fis-${r.reference}.png`});
+    document.body.append(a); a.click(); a.remove();
+  }, 'image/png');
+}
+
 // The guest links a phone to a restaurant-made booking (only if it has none).
 async function linkPhone(e) {
   e.preventDefault();
