@@ -284,6 +284,7 @@ function showTicket(r) {
     .flatMap(([k, v]) => [el('dt', {textContent: k}), el('dd', {textContent: String(v)})]));
   const food = Array.isArray(r.food) ? r.food : [];
   $('t-food').replaceChildren(...food.map(f => el('li', {}, el('span', {textContent: `${f.qty} × ${f.name}`}), el('span', {textContent: tl(priceOf(f.name) * f.qty)}))));
+  paintBill(r);
   if (food.length) $('t-food').append(el('li', {}, el('strong', {textContent: 'Tahmini toplam · restoranda ödeme'}), el('strong', {textContent: tl(foodTotal(food))})));
   $('t-note').textContent = r.proposal ? (r.proposal.kind === 'cancel' ? 'İptal talebiniz restorana iletildi. Onaylanınca burada görünecek.'
     : 'Değişiklik talebiniz restorana iletildi. Onaylanınca burada görünecek.')
@@ -552,6 +553,100 @@ async function find(e) {
       : err);
   }
 }
+// Closed bill (sent by the restaurant after payment): lines, discount, total.
+const kurus = c => tl(Math.round(c) / 100);
+function billRows(b) {
+  return [
+    ...b.lines.map(l => [`${l.qty} × ${l.name}`, kurus(l.cents * l.qty)]),
+    ...(b.discountCents > 0 ? [[`İndirim %${b.discountPercent}`, '−' + kurus(b.discountCents)]] : []),
+  ];
+}
+function paintBill(r) {
+  const b = r.bill;
+  $('t-bill').hidden = !b || !Array.isArray(b.lines);
+  if ($('t-bill').hidden) return;
+  $('b-lines').replaceChildren(...billRows(b).map(([a, v]) => el('li', {}, el('span', {textContent: a}), el('span', {textContent: v}))),
+    el('li', {}, el('strong', {textContent: 'Toplam'}), el('strong', {textContent: kurus(b.totalCents)})));
+  $('b-save').onclick = () => saveBill(r);
+}
+// The guest's fiş: drawn here from the bill data with the SAME layout as the
+// POS Hesap Özeti (receipt_layout.dart: 48 mm = 384 dots, logo, ruled header,
+// bold qty/name, prices right, TOPLAM, Afiyet olsun!). Saved as a PNG.
+const tryMoney = c => (c / 100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺';
+async function saveBill(r) {
+  const b = r.bill, K = 2, DOTS = 384, SIDE = 24, W = DOTS - 2 * SIDE, GAP = 32;
+  const BODY = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif', HEAD = '"Bree Serif", Georgia, serif';
+  const logo = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'assets/receipt-logo.png'; });
+  const draw = (g) => {
+    let y = GAP;
+    const font = (size, bold, head) => `${bold ? 700 : 400} ${size}px ${head ? HEAD : BODY}`;
+    const wrap = (text, width, f) => {
+      g.font = f; const out = []; let cur = '';
+      for (const word of String(text).split(' ')) {
+        const t = cur ? cur + ' ' + word : word;
+        if (g.measureText(t).width > width && cur) { out.push(cur); cur = word; } else cur = t;
+      }
+      out.push(cur); return out;
+    };
+    const text = (value, x, width, size, {bold = false, head = false, align = 'left'} = {}) => {
+      const f = font(size, bold, head), lines = wrap(value, width, f), lh = size * 1.16;
+      g.font = f; g.textAlign = align; g.textBaseline = 'top';
+      lines.forEach((l, i) => g.fillText(l, align === 'center' ? x + width / 2 : align === 'right' ? x + width : x, y + i * lh));
+      return lines.length * lh;
+    };
+    const rule = () => { y += 7; g.fillRect(0, y, W, 1); y += 13; };
+    const dashed = () => { y += 6; for (let x = 0; x < W; x += 12) g.fillRect(x, y, 6, 2); y += 14; };
+    const row = (label, value, size, strong, split = .44) => {
+      const h = Math.max(text(label, 0, W * split, size, {bold: strong}), text(value, W * split, W * (1 - split), size, {bold: strong, align: 'right'}));
+      y += h + 8;
+    };
+    g.fillStyle = '#000';
+    if (logo) { g.drawImage(logo, (W - 144) / 2, y, 144, 144); y += 144 + 14; }
+    y += text('HESAP ÖZETİ', 0, W, 29, {head: true, align: 'center'}) + 7;
+    rule();
+    y += text(r.reference, 0, W, 54, {head: true, align: 'center'});
+    y += text(`Rezervasyon · ${r.party} kişi`, 0, W, 30, {bold: true, align: 'center'}) + 6;
+    const {date, time} = slotLocal(r.slot);
+    y += text(`${dayLabel(date)} ${time}`, 0, W, 21, {align: 'center'}) + 4;
+    rule();
+    for (const l of b.lines) {
+      y += 6;
+      const h = Math.max(text(`${l.qty}×`, 0, 44, 25, {bold: true}), text(l.name, 44, W - 44 - 120, 25, {bold: true}),
+        text(tryMoney(l.cents * l.qty), W - 116, 116, 22, {align: 'right'}));
+      y += h + 4;
+      if (l.qty > 1) y += text(`${l.qty} × ${tryMoney(l.cents)}`, 44, W - 44, 19) + 3;
+    }
+    if (b.discountCents > 0) {
+      const gross = b.lines.reduce((n, l) => n + l.cents * l.qty, 0);
+      const amount = (a, v) => { const h = Math.max(text(a, 0, W - 130, 22), text(v, W - 126, 126, 22, {bold: true, align: 'right'})); y += h + 6; };
+      amount('Ara toplam', tryMoney(gross));
+      amount(`İndirim %${b.discountPercent}`, tryMoney(-b.discountCents));
+    }
+    rule();
+    row('TOPLAM', tryMoney(b.totalCents), 32, true);
+    if (b.paidCents > 0) row('Ödenen', tryMoney(b.paidCents), 23, false);
+    if (b.paidCents >= b.totalCents && b.totalCents > 0) {
+      const top = y + 4; g.lineWidth = 3; g.strokeRect(1.5, top + 1.5, W - 3, 28 * 1.16 + 16 - 3);
+      y = top; y += 8; text('ÖDENDİ', 0, W, 28, {bold: true, align: 'center'}); y = top + 28 * 1.16 + 16 + 10;
+    }
+    rule();
+    y += text('Afiyet olsun!', 0, W, 30, {head: true, align: 'center'}) + 7;
+    y += text('Nohut Falafel', 0, W, 22, {align: 'center'}) + 7;
+    y += text('MALİ FİŞ DEĞİLDİR', 0, W, 17, {align: 'center'}) + 7;
+    return y + GAP;
+  };
+  // First pass measures the height, second pass draws on an exact canvas.
+  const probe = document.createElement('canvas').getContext('2d');
+  const height = draw(probe);
+  const c = document.createElement('canvas'); c.width = DOTS * K; c.height = Math.ceil(height * K);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.scale(K, K); g.translate(SIDE, 0); draw(g);
+  c.toBlob(blob => {
+    const a = el('a', {href: URL.createObjectURL(blob), download: `nohut-fis-${r.reference}.png`});
+    document.body.append(a); a.click(); a.remove();
+  }, 'image/png');
+}
+
 // The guest links a phone to a restaurant-made booking (only if it has none).
 async function linkPhone(e) {
   e.preventDefault();

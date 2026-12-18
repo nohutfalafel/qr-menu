@@ -247,3 +247,6 @@ dialog::backdrop{background:rgba(18,62,48,.45)}
 .fine.or{text-align:center;margin:2px 0;font-weight:700}
 #f-history{margin-top:16px}
 .link-phone{margin:18px 0 16px;display:grid;gap:10px}
+.t-bill{margin-top:14px}
+.t-bill h3{font-size:17px;margin:0}
+
