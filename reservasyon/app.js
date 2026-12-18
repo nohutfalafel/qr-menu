@@ -296,6 +296,13 @@ function showTicket(r) {
   $('notify').textContent = on ? 'Bildirimler açık ✓' : 'Durum değişince bana haber ver';
   $('notify').disabled = on;
   $('notify').hidden = tone === 'no' || (!access?.token && !access?.phone);
+  if (r.staff) {
+    // Booked by the restaurant (NF-…): view only; changes go through WhatsApp.
+    $('edit').hidden = $('cancel').hidden = $('notify').hidden = true;
+    if (r.state === 'pending' || r.state === 'confirmed') $('t-note').textContent = 'Bu rezervasyonu restoran oluşturdu. Değişiklik veya iptal için bize WhatsApp\'tan yazın.';
+    clearInterval(poll);
+    return;
+  }
   if (before && before !== r.state && notifyOn) notifyChange(label);
   startPolling();
   if (first || before !== r.state) loadHistory();
@@ -521,6 +528,7 @@ async function find(e) {
       if (!res.active) { access = null; return pastList(res.items || [], phone); }
       access = phone ? {ref: res.active.reference, phone} : {ref: res.active.reference};
       showTicket(res.active);
+      if (res.active.staff) return;
       if (!phone) return;
     } else {
       access = {ref, phone}; showTicket(await api({action: 'lookup', ref, phone}));
