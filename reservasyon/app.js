@@ -31,8 +31,10 @@ const ERR = {
   lookup: 'Bu bilgilerle rezervasyon bulunamadı.',
   stale: 'Rezervasyon az önce değişti. Güncel hali gösteriliyor.',
   reference: 'Rezervasyon numarası hatalı.',
+  linked: 'Bu rezervasyona başka bir numara bağlı.',
 };
 
+let shown = null; // ticket on screen
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const tl = n => `${n.toLocaleString('tr-TR')} ₺`;
@@ -287,7 +289,9 @@ function showTicket(r) {
     : 'Değişiklik talebiniz restorana iletildi. Onaylanınca burada görünecek.')
     : r.decision?.startsWith('reject') ? 'Son değişiklik talebiniz kabul edilemedi; rezervasyonunuz önceki haliyle geçerli.'
     : r.state === 'pending' ? 'Kısa süre içinde WhatsApp\'tan onay mesajı göndereceğiz. "ONAYLIYORUM" yazmanız yeterli.'
-    : r.state === 'confirmed' ? 'Görüşmek üzere! Gecikecekseniz lütfen bize yazın.' : '';
+    : r.state === 'confirmed' ? 'Görüşmek üzere! Gecikecekseniz lütfen bize yazın.'
+    : r.state === 'arrived' ? 'Hoş geldiniz! Afiyet olsun.'
+    : r.state === 'completed' ? 'Bizi tercih ettiğiniz için teşekkür ederiz. Yine bekleriz! 💛' : '';
   const live = ['pending', 'confirmed'].includes(r.state) && !r.proposal && new Date(r.slot) > new Date();
   $('edit').hidden = $('cancel').hidden = !live || !access?.phone;
   $('calendar').hidden = tone === 'no';
@@ -296,6 +300,8 @@ function showTicket(r) {
   $('notify').textContent = on ? 'Bildirimler açık ✓' : 'Durum değişince bana haber ver';
   $('notify').disabled = on;
   $('notify').hidden = tone === 'no' || (!access?.token && !access?.phone);
+  shown = r;
+  $('link').hidden = !r.staff || !!r.linked;
   if (r.staff) {
     // Booked by the restaurant (NF-…): view only; changes go through WhatsApp.
     $('edit').hidden = $('cancel').hidden = $('notify').hidden = true;
@@ -527,6 +533,7 @@ async function find(e) {
       const res = await api(phone ? {action: 'find', phone} : {action: 'find', ref});
       if (!res.active) { access = null; return pastList(res.items || [], phone); }
       access = phone ? {ref: res.active.reference, phone} : {ref: res.active.reference};
+      if (phone) res.active.linked = true;
       showTicket(res.active);
       if (res.active.staff) return;
       if (!phone) return;
@@ -545,6 +552,21 @@ async function find(e) {
       : err);
   }
 }
+// The guest links a phone to a restaurant-made booking (only if it has none).
+async function linkPhone(e) {
+  e.preventDefault();
+  const phone = normalizePhone($('l-phone').value.trim());
+  if (!phone) return showError({message: 'Telefon numarasını 05xx xxx xx xx şeklinde yazın.'});
+  if (!shown?.staff) return;
+  try {
+    await api({action: 'link', ref: shown.reference, phone});
+    showTicket({...shown, linked: true});
+    $('t-note').textContent = 'Numaranız bağlandı ✓ Artık bu rezervasyonu telefon numaranızla da bulabilirsiniz.';
+  } catch (err) {
+    showError(err.code === 'linked' ? {message: 'Bu rezervasyona başka bir numara bağlı. Restorana WhatsApp\'tan yazın.'} : err);
+  }
+}
+
 // "nf 5n4s", "NF5N4S", "nf-5n4s" → "NF-5N4S"; "3fa9 c21b" → "3FA9C21B".
 function normalizeRef(raw) {
   const s = String(raw || '').toUpperCase().replace(/[\s\-–—_.·]/g, '');
@@ -567,6 +589,7 @@ function init() {
   $('less').onclick = () => setParty(S.party - 1);
   $('more').onclick = () => setParty(S.party + 1);
   $('book').onsubmit = submit;
+  $('link').onsubmit = linkPhone;
   // Phone first: a number that booked on this phone before fills the name
   // (still editable; the restaurant's customer record takes the new spelling).
   const asked = new Map();
