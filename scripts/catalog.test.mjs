@@ -230,6 +230,8 @@ function readRepositoryText(dir=root, result={}){
 test('all literal local assets, catalog files, HTML and CSS resources exist',()=>{
   const refs=collectLocalReferences(readRepositoryText());
   assert.ok(refs.length>200,'Unexpectedly empty reference scan');
-  const missing=refs.filter(({to})=>!fs.existsSync(path.join(root,to)));
+  // A page in a subfolder (reservasyon/) resolves its own relative paths.
+  const missing=refs.filter(({from,to})=>!fs.existsSync(path.join(root,to))&&
+    !fs.existsSync(path.join(root,path.dirname(from),to)));
   assert.deepEqual(missing,[]);
 });
