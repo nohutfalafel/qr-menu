@@ -122,7 +122,7 @@ const sidePhotoCrops={
  "Peynirli Sembusek (4 Adet)":{width:1254,height:1254,crop:[15,8,1230,1230]},
  "Patates Kızartması":{width:1536,height:1024,crop:[1080,493,365,480]}
 };
-function isMenuCutout(item){return item[0]==='drink'||item[1]==='Vegan Dürüm'||isCutoutPhoto(restaurantPhotos[item[1]])||Boolean(originalSidePlates[item[1]]);}
+function isMenuCutout(item){return item[0]==='drink'||isCutoutPhoto(window.nohutManagedImages?.get(item[1]))||item[1]==='Vegan Dürüm'||isCutoutPhoto(restaurantPhotos[item[1]])||Boolean(originalSidePlates[item[1]]);}
 function sideProductVisual(item,source){
  const original=originalSidePlates[item[1]],plate=original||sidePhotoCrops[item[1]];
  if(!plate)return null;
@@ -385,6 +385,7 @@ const fattePhotoCrops={
 };
 function productVisual(item,index){
  const managedImage=window.nohutManagedImages?.get(item[1]);
+ if(isCutoutPhoto(managedImage))return `<img class="real-dish-image meze-cutout" src="${escapeHtml(managedImage)}" alt="${escapeHtml(menuName(item))}" loading="lazy" decoding="async" style="object-fit:contain;padding:10px;position:absolute;inset:0">`;
  if(managedImage)return `<img class="real-dish-image" src="${escapeHtml(managedImage)}" alt="${escapeHtml(menuName(item))}" loading="lazy" decoding="async" style="object-fit:contain;position:absolute;inset:0"><span class="fallback-art" hidden aria-hidden="true">${pic(item[0],index)}</span>`;
  if(item[1]==='Vegan Dürüm')return `<svg class="meze-cutout wrap-photo" viewBox="0 0 1000 1000" role="img" aria-label="${escapeHtml(menuName(item))}"><svg x="65" y="210" width="870" height="580" viewBox="0 0 800 533" preserveAspectRatio="xMidYMid meet" overflow="hidden"><image href="assets/wrap-cutouts/vegan-transparent.webp" width="800" height="533"/></svg></svg>`;
  if(item[1]==='Layali Lübnan')return `<img class="real-dish-image meze-cutout" src="assets/dessert-cutouts/lubnan-geceleri-poster-bowl.webp" alt="${escapeHtml(menuName(item))}" loading="lazy" decoding="async" style="object-fit:contain;padding:10px;position:absolute;inset:0">`;
