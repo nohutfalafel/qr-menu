@@ -28,12 +28,12 @@ window.nohutCampaigns = [
     "items": [
       {
         "tr": "2 Falafel Dürüm",
-        "ar": "٢ ساندويتش فلافل",
+        "ar": "2 ساندويتش فلافل",
         "en": "2 falafel wraps"
       },
       {
         "tr": "2 Eker Ayran",
-        "ar": "٢ عيران إيكر",
+        "ar": "2 عيران إيكر",
         "en": "2 Eker ayrans"
       }
     ]
