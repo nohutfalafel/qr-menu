@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123e30">
+<meta name="robots" content="noindex">
+<title>Google Takvim · Nohut</title>
+<link rel="icon" href="../reservasyon/assets/nohut-logo.webp">
+<!-- Where a member of staff lands after Google's permission page. The word
+     after # says how it went; nothing is read, stored or sent here. -->
+<style>
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(../assets/fonts/wlpigxjLBV1hqnzfr-F8sEYMB0Yybp0mudRfp66PAA.ttf) format('truetype')}
+@font-face{font-family:'Bree Serif';font-display:swap;src:url(../assets/fonts/4UaHrEJCrhhnVA3DgluAx60.ttf) format('truetype')}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f6f1e6;font:600 18px/1.45 'Barlow Semi Condensed',Arial,sans-serif}
+main{width:100%;max-width:420px;background:#123e30;color:#cfe0d6;border-radius:24px;overflow:hidden;text-align:center}
+.top{padding:32px 26px 30px}
+img{width:72px;height:72px;border-radius:50%;border:2px solid #e2c47e;background:#fff}
+.mark{width:54px;height:54px;margin:-26px auto 0 calc(50% + 14px);border-radius:50%;border:4px solid #123e30;display:grid;place-items:center;background:#7ed6a5;color:#0c2e22}
+.bad .mark{background:#ffb37a}
+.mark svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:14px 0 8px;font:400 29px/1.15 'Bree Serif',Georgia,serif;color:#fff}
+p{margin:0}
+.foot{background:#0c2e22;color:#e2c47e;padding:16px 22px;font-size:17px}
+</style>
+</head>
+<body>
+<main id="card" role="status">
+  <div class="top">
+    <img src="../reservasyon/assets/nohut-logo.webp" alt="Nohut Falafel" width="72" height="72">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path id="sign" d="M5 13l4.5 4.5L19 7.5"/></svg></div>
+    <h1 id="title">Google Takvim</h1>
+    <p id="text"></p>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+<script>
+const words = {
+  tr: {
+    tamam: ['Takviminiz bağlandı', 'Vardiyalarınız bir dakika içinde Google Takvim’deki “Nohut” takviminde görünür.'],
+    izin: ['Bağlanmadı', 'Google’da izin verilmedi. Uygulamadan tekrar deneyin ve takvim kutusunu işaretleyin.'],
+    eski: ['Bağlantının süresi doldu', 'Uygulamaya dönün ve “Google ile bağla” düğmesine yeniden dokunun.'],
+    'hazir-degil': ['Henüz hazır değil', 'Google Takvim bağlantısı daha açılmadı.'],
+    hata: ['Bağlanmadı', 'Bir sorun oldu. Uygulamadan tekrar deneyin.'],
+    foot: 'Bu sayfayı kapatıp Nohut uygulamasına dönün.' },
+  en: {
+    tamam: ['Your calendar is linked', 'Your shifts appear in the “Nohut” calendar in Google Calendar within a minute.'],
+    izin: ['Not linked', 'Permission was not given in Google. Try again from the app and tick the calendar box.'],
+    eski: ['The link has expired', 'Go back to the app and tap “Link with Google” again.'],
+    'hazir-degil': ['Not ready yet', 'Linking with Google Calendar is not open yet.'],
+    hata: ['Not linked', 'Something went wrong. Try again from the app.'],
+    foot: 'Close this page and go back to the Nohut app.' },
+  fr: {
+    tamam: ['Votre agenda est associé', 'Vos services apparaissent dans l’agenda « Nohut » de Google Agenda en une minute.'],
+    izin: ['Non associé', 'L’autorisation n’a pas été donnée dans Google. Réessayez depuis l’application et cochez la case de l’agenda.'],
+    eski: ['Le lien a expiré', 'Revenez à l’application et touchez de nouveau « Associer avec Google ».'],
+    'hazir-degil': ['Pas encore prêt', 'L’association avec Google Agenda n’est pas encore ouverte.'],
+    hata: ['Non associé', 'Un problème est survenu. Réessayez depuis l’application.'],
+    foot: 'Fermez cette page et revenez à l’application Nohut.' },
+  ar: {
+    tamam: ['تم ربط تقويمك', 'تظهر وردياتك في تقويم «Nohut» داخل تقويم Google خلال دقيقة.'],
+    izin: ['لم يتم الربط', 'لم يُعطَ الإذن في Google. حاول من جديد من التطبيق وضع علامة على خانة التقويم.'],
+    eski: ['انتهت صلاحية الرابط', 'ارجع إلى التطبيق واضغط «اربط مع Google» من جديد.'],
+    'hazir-degil': ['ليس جاهزاً بعد', 'الربط مع تقويم Google لم يُفتح بعد.'],
+    hata: ['لم يتم الربط', 'حدثت مشكلة. حاول من جديد من التطبيق.'],
+    foot: 'أغلق هذه الصفحة وارجع إلى تطبيق Nohut.' },
+};
+const lang = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2)).find((l) => l in words) || 'tr';
+function show() {
+  const t = words[lang], key = location.hash.slice(1), how = key !== 'foot' && Object.hasOwn(t, key) ? key : 'hata';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  card.className = how === 'tamam' ? '' : 'bad';
+  sign.setAttribute('d', how === 'tamam' ? 'M5 13l4.5 4.5L19 7.5' : 'M12 5v8M12 18.4v.1');
+  [title.textContent, text.textContent] = t[how];
+  foot.textContent = t.foot;
+}
+const [card, sign, title, text, foot] = ['card', 'sign', 'title', 'text', 'foot'].map((id) => document.getElementById(id));
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
