@@ -85,23 +85,62 @@
  });
  list.addEventListener('scroll',updatePagination,{passive:true});
  window.addEventListener('resize',updatePagination);
- list.addEventListener('click',event=>{
-  const button=event.target.closest('[data-campaign]');if(!button)return;
-  const campaign=campaigns[Number(button.dataset.campaign)];if(!campaign)return;
+ const welcomeId='lubnan-geceleri-150';
+ const welcomePoster='assets/campaigns/layali-poster-v2.webp';
+ const sessionKey='nohut:campaign-popup:layali-poster-v2';
+ let shownThisPage=false;
+ function alreadyShown(){
+  try{return shownThisPage||sessionStorage.getItem(sessionKey)==='1';}
+  catch{return shownThisPage;}
+ }
+ function rememberShown(){
+  shownThisPage=true;
+  try{sessionStorage.setItem(sessionKey,'1');}catch{}
+ }
+ function openViewer(campaign,trigger,src=campaign.poster){
+  if(viewer.open||typeof viewer.showModal!=='function')return false;
   const lang=language(),title=translated(campaign.title,lang);
-  poster.src=campaign.poster;poster.alt=title+' — '+copy[lang].poster;
+  poster.src=src;poster.alt=title+' — '+campaign.price+' TL — '+copy[lang].poster;
   sidePhoto.hidden=true;
   viewer.classList.remove('campaign-viewer-gallery');
   viewerTitle.textContent=title;
-  returnFocus=button;
-  viewer.showModal();document.documentElement.classList.add('campaign-modal-open');
+  returnFocus=trigger;
+  viewer.showModal();
+  document.documentElement.classList.add('campaign-modal-open');
+  closeButton.focus({preventScroll:true});
+  if(campaign.id===welcomeId)rememberShown();
+  return true;
+ }
+ list.addEventListener('click',event=>{
+  const button=event.target.closest('[data-campaign]');if(!button)return;
+  const campaign=campaigns[Number(button.dataset.campaign)];if(!campaign)return;
+  openViewer(campaign,button);
  });
+ function welcomeCampaign(){
+  return campaigns.find(c=>c.id===welcomeId&&c.price===150&&
+   c.poster?.replace(/^\.\//,'')===welcomePoster&&isActive(c,Date.now(),true));
+ }
+ function showWelcome(){
+  if(alreadyShown()||!welcomeCampaign())return;
+  // Load the original poster before opening, so slow QR connections never show a blank modal.
+  const image=new Image();
+  image.onload=()=>{
+   const campaign=welcomeCampaign();
+   if(!campaign||alreadyShown()||document.querySelector('dialog[open]'))return;
+   const focus=document.activeElement;
+   openViewer(campaign,focus instanceof HTMLElement&&focus!==document.body?focus:null,welcomePoster);
+  };
+  image.src=welcomePoster;
+ }
  closeButton.addEventListener('click',()=>viewer.close());
  viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close();});
- viewer.addEventListener('close',()=>{document.documentElement.classList.remove('campaign-modal-open');if(returnFocus?.isConnected)returnFocus.focus();});
+ viewer.addEventListener('close',()=>{document.documentElement.classList.remove('campaign-modal-open');if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
  window.addEventListener('nohut:campaigns-updated', render);
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  render();
+ // Wait for deferred scripts to initialise the menu and language before showing the offer.
+ if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',showWelcome,{once:true});
+ else showWelcome();
  // Hide offers at their configured expiry even if the page stays open.
  setInterval(render,60000);
 })();

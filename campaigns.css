@@ -155,3 +155,16 @@
 
 .campaign-poster-button { position:relative; }
 .campaign-poster-button .campaign-new { position:absolute; z-index:2; inset-block-start:6px; inset-inline-start:6px; display:inline-flex; width:max-content; background:#18523c; color:#fffaf0; border:1px solid #d4b564; border-radius:999px; padding:4px 9px; font-size:.65rem; font-weight:700; letter-spacing:.06em; line-height:1.2; }
+
+/* Entry promotion uses the existing accessible campaign viewer. */
+.campaign-viewer img[hidden]{display:none!important}
+.campaign-viewer{max-width:94vw;max-height:94vh;max-height:94dvh}
+.campaign-viewer figure>img:not([hidden]){max-width:calc(100vw - 28px);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);object-fit:contain}
+.campaign-viewer-close{width:44px;height:44px}
+.campaign-viewer-close:focus-visible{outline:3px solid #d4b564;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .campaign-viewer[open] figure{animation:campaign-appear .22s ease-out both}
+ .campaign-viewer[open]::backdrop{animation:campaign-backdrop .22s ease-out both}
+}
+@keyframes campaign-appear{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes campaign-backdrop{from{opacity:0}to{opacity:1}}
